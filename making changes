@@ -1,0 +1,68 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+
+
+# Load and clean dataset
+df = pd.read_csv('honey.csv')
+df['Value'] = df['Value'].str.replace(',', '')
+df['Value'] = pd.to_numeric(df['Value'], errors='coerce')
+df.dropna(subset=['Value'], inplace=True)
+
+
+# Group data by State and Year
+unique_states = df['State'].unique()
+all_honey = []
+all_states = []
+
+
+for state in unique_states:
+    honey_sums = df[df['State'] == state].groupby('Year')['Value'].sum()
+    all_honey.append(honey_sums)
+    all_states.append(state)
+
+
+# Initialize figures for categorization
+plt.figure(1)
+plt.figure(2)
+plt.figure(3)
+
+
+for i in range(len(all_states)):
+    honey = all_honey[i]
+    state = all_states[i]
+    years = honey.keys()
+    total_prod = honey.sum()
+
+
+    # Categorize states based on total production volume
+    if total_prod > 50000000:
+        plt.figure(1)
+        plt.plot(years, honey, label=state)
+        plt.title("Large Honey Producers (> 50M lbs Total)")
+    elif total_prod > 10000000:
+        plt.figure(2)
+        plt.plot(years, honey, label=state)
+        plt.title("Mid-Level Honey Producers (10M - 50M lbs Total)")
+    else:
+        plt.figure(3)
+        plt.plot(years, honey, label=state)
+        plt.title("Small Honey Producers (< 10M lbs Total)")
+
+
+# Apply formatting to all figures
+for i in [1, 2, 3]:
+    plt.figure(i)
+    plt.xlabel('Year')
+    plt.ylabel('Honey Production (lbs)')
+    plt.legend(bbox_to_anchor=(1.05, 1), loc='upper left')
+    plt.tight_layout()
+
+
+# Validation Check
+print("\nValidation Check: Alabama 2022")
+val_check = df[(df['State'] == 'ALABAMA') & (df['Year'] == 2022)]['Value'].sum()
+print(f"Calculated Sum: {val_check}")
+
+
+plt.show()
+
